@@ -1581,6 +1581,7 @@ function applyLanguage() {
   if (typeof configureBackgroundSync === 'function') configureBackgroundSync();
   const privacyBase = window.DEBO_CONFIG?.privacyPolicyUrl || (mealApiBase() && `${mealApiBase()}/privacy`);
   const privacyUrl = privacyBase ? `${privacyBase}?lang=${language}` : '';
+  if (typeof renderSourceLinks === 'function') renderSourceLinks();
   $$('[data-privacy-link]').forEach(link => {
     link.hidden = !privacyUrl;
     link.href = privacyUrl || '#';
@@ -3342,7 +3343,7 @@ function renderStatisticsSummary() {
     ${tile('glucose', t('statReadings'), String(readings.length), '')}
     ${tile('range', t('statDaysLogged'), String(loggedDays), '')}
   </div>`;
-  const tirSection = `<section class="statistics-tir-card"><div class="tir-head"><p>${t('tirTitle')}</p><small>${tir.total ? t('tirBasedOn').replace('{n}', tir.total) : t('tirNoData')}</small></div>${
+  const tirSection = `<section class="statistics-tir-card"><div class="tir-head"><p>${t('tirTitle')}</p><small>${tir.total ? t('tirBasedOn').replace('{n}', tir.total) : t('tirNoData')}</small><button class="source-chip" type="button" data-open-sources><span>${sourcesUi('link')}</span></button></div>${
     tir.total
       ? `<div class="tir-bar" role="img" aria-label="${escapeHtml(t('tirTitle'))}: ${tir.pct.range}%">${tirBands()
           .map(band => `<i class="tir-${band.key}" style="flex-basis:${tir.pct[band.key]}%"></i>`)
@@ -6090,6 +6091,7 @@ function openSportTypeGuide(type) {
       ${guideStep(3, t('sportDetailAfter'), t(config.after))}
     </div>
     <div class="guide-emergency"><strong>${t('sportKetoneTitle')}</strong>${t('sportWarning')}</div>
+    ${sourcesHtml('sport')}
     <p class="guide-disclaimer">${t('sportDisclaimer')}</p>
   `;
   if (!DOM.guideModal.open) DOM.guideModal.showModal();
@@ -6108,6 +6110,7 @@ function openGuide(type) {
         ${guideStep(3, t('sportStep3Title'), t('sportStep3Text'))}
       </div>
       <div class="guide-emergency"><strong>${t('sportKetoneTitle')}</strong>${t('sportWarning')}</div>
+      ${sourcesHtml('sport')}
       <p class="guide-disclaimer">${t('guideDisclaimer')}</p>
     `;
   } else if (type === 'hypo') {
@@ -6124,6 +6127,7 @@ function openGuide(type) {
       </div>
       <div class="guide-note"><strong>${t('hypoExtraTitle')}</strong>${t('hypoExtraText')}</div>
       <div class="guide-emergency"><strong>${t('emergencyLabel')}</strong>${t('hypoEmergency')}</div>
+      ${sourcesHtml('hypo')}
       <p class="guide-disclaimer">${t('guideDisclaimer')}</p>
     `;
   } else {
@@ -6139,6 +6143,7 @@ function openGuide(type) {
       <button class="secondary guide-ketone-log" type="button" data-log-ketones>${t('logKetones')}</button>
       <div class="guide-note guide-move"><strong>${t('hyperMoveTitle')}</strong><ul>${['hyperMove1', 'hyperMove2', 'hyperMove3'].map(key => `<li>${t(key)}</li>`).join('')}</ul><p>${t('hyperMoveCaution')}</p></div>
       <div class="guide-emergency"><strong>${t('urgentHelp')}</strong>${t('hyperEmergency')}</div>
+      ${sourcesHtml('hyper')}
       <p class="guide-disclaimer">${t('guideDisclaimer')}</p>
     `;
   }
@@ -6717,7 +6722,8 @@ function buildDoctorReport(days) {
     <section class="rp-section"><h2>${t('reportDaily')}</h2>
       ${rows.length ? `<table class="rp-table rp-daily"><thead><tr><th>${t('reportDate')}</th><th class="num">${t('reportAvgShort')}</th><th class="num">${t('reportMinMax')}</th><th class="num">${t('reportRapidShort')}</th><th class="num">${t('reportBasalShort')}</th><th class="num">${t('reportCarbsShort')}</th></tr></thead><tbody>${rows.map(r => `<tr><td>${escapeHtml(new Intl.DateTimeFormat(locale(), { month: 'short', day: 'numeric', weekday: 'short' }).format(new Date(r.day)))}</td><td class="num">${r.avg === null ? '—' : `${reportGlucose(r.avg)} <small>(${r.count})</small>`}</td><td class="num">${r.min === null ? '—' : `${reportGlucose(r.min)}–${reportGlucose(r.max)}`}</td><td class="num">${r.rapid ? reportNumber(r.rapid) : '—'}</td><td class="num">${r.basal ? reportNumber(r.basal) : '—'}</td><td class="num">${r.carbs ? reportNumber(r.carbs, 0) : '—'}</td></tr>`).join('')}</tbody></table>` : `<p class="rp-small">${t('reportNoData')}</p>`}
     </section>
-    <p class="rp-disclaimer">${t('reportDisclaimer')}</p>`;
+    <p class="rp-disclaimer">${t('reportDisclaimer')}</p>
+    <p class="rp-disclaimer">${escapeHtml(sourcesUi('title'))}: ${escapeHtml(MEDICAL_SOURCES.tir.cite)} ${MEDICAL_SOURCES.tir.url} · ${escapeHtml(MEDICAL_SOURCES.ada.cite)} ${MEDICAL_SOURCES.ada.url}</p>`;
   return body;
 }
 
@@ -8407,3 +8413,81 @@ logsLoaded
     initializeApp();
   })
   .finally(() => (document.documentElement.style.visibility = ''));
+
+/* Medical sources (App Store guideline 1.4.1): every guide, range and threshold links to where it comes from */
+const MEDICAL_SOURCES = {
+  ada: { cite: 'American Diabetes Association. 6. Glycemic Goals and Hypoglycemia: Standards of Care in Diabetes—2025. Diabetes Care 2025;48(Suppl 1).', url: 'https://doi.org/10.2337/dc25-S006' },
+  tir: { cite: 'Battelino T, et al. Clinical Targets for Continuous Glucose Monitoring Data Interpretation: Recommendations From the International Consensus on Time in Range. Diabetes Care 2019;42(8):1593–1603.', url: 'https://doi.org/10.2337/dci19-0028' },
+  cgm: { cite: 'Danne T, et al. International Consensus on Use of Continuous Glucose Monitoring. Diabetes Care 2017;40(12):1631–1640.', url: 'https://doi.org/10.2337/dc17-1600' },
+  crisis: { cite: 'Umpierrez GE, et al. Hyperglycemic Crises in Adults With Diabetes: A Consensus Report. Diabetes Care 2024;47(8):1257–1275.', url: 'https://doi.org/10.2337/dci24-0032' },
+  exercise: { cite: 'Riddell MC, et al. Exercise management in type 1 diabetes: a consensus statement. Lancet Diabetes Endocrinol 2017;5(5):377–390.', url: 'https://doi.org/10.1016/S2213-8587(17)30014-1' },
+  adaLow: { cite: 'American Diabetes Association. Hypoglycemia (Low Blood Glucose).', url: 'https://diabetes.org/living-with-diabetes/hypoglycemia-low-blood-glucose' },
+  nhsLow: { cite: 'NHS. Low blood sugar (hypoglycaemia).', url: 'https://www.nhs.uk/conditions/low-blood-sugar-hypoglycaemia/' },
+  nhsHigh: { cite: 'NHS. High blood sugar (hyperglycaemia).', url: 'https://www.nhs.uk/conditions/high-blood-sugar-hyperglycaemia/' },
+  nhsDka: { cite: 'NHS. Diabetic ketoacidosis.', url: 'https://www.nhs.uk/conditions/diabetic-ketoacidosis/' }
+};
+const SOURCE_TOPICS = {
+  range: ['tir', 'ada', 'cgm'],
+  hypo: ['ada', 'adaLow', 'nhsLow'],
+  hyper: ['crisis', 'ada', 'nhsHigh', 'nhsDka'],
+  sport: ['exercise', 'ada']
+};
+const SOURCES_UI = {
+  lt: { title: 'Šaltiniai', link: 'Šaltiniai', page: 'Medicininės informacijos šaltiniai', kicker: 'ŠALTINIAI', intro: 'Gliukozės intervalai, ribos ir gidai Debo programėlėje parengti pagal šias tarptautines rekomendacijas. Paspauskite nuorodą, kad atidarytumėte šaltinį.', range: 'Gliukozės intervalai ir laikas intervale (3,9–10,0 mmol/L; žema < 3,9; labai žema < 3,0; labai aukšta > 13,9; svyravimai CV)', hypo: 'Hipoglikemija (žema gliukozė)', hyper: 'Hiperglikemija ir ketonai', sport: 'Sportas ir fizinis aktyvumas', note: 'Debo yra dienoraštis, o ne medicinos priemonė. Gydymo sprendimus derinkite su gydytoju.' },
+  en: { title: 'Sources', link: 'Sources', page: 'Medical information sources', kicker: 'SOURCES', intro: 'The glucose ranges, thresholds and guides in Debo are based on these international recommendations. Tap a link to open the source.', range: 'Glucose ranges and time in range (3.9–10.0 mmol/L; low < 3.9; very low < 3.0; very high > 13.9; variability CV)', hypo: 'Hypoglycaemia (low glucose)', hyper: 'Hyperglycaemia and ketones', sport: 'Exercise and physical activity', note: 'Debo is a logbook, not a medical device. Discuss treatment decisions with your doctor.' },
+  lv: { title: 'Avoti', link: 'Avoti', page: 'Medicīniskās informācijas avoti', kicker: 'AVOTI', intro: 'Glikozes diapazoni, robežas un ceļveži lietotnē Debo balstīti uz šīm starptautiskajām rekomendācijām. Pieskarieties saitei, lai atvērtu avotu.', range: 'Glikozes diapazoni un laiks diapazonā (3,9–10,0 mmol/L; zema < 3,9; ļoti zema < 3,0; ļoti augsta > 13,9; svārstības CV)', hypo: 'Hipoglikēmija (zema glikoze)', hyper: 'Hiperglikēmija un ketoni', sport: 'Sports un fiziskās aktivitātes', note: 'Debo ir dienasgrāmata, nevis medicīniska ierīce. Ārstēšanas lēmumus saskaņojiet ar ārstu.' },
+  pl: { title: 'Źródła', link: 'Źródła', page: 'Źródła informacji medycznych', kicker: 'ŹRÓDŁA', intro: 'Zakresy glukozy, progi i poradniki w Debo opierają się na tych międzynarodowych zaleceniach. Dotknij linku, aby otworzyć źródło.', range: 'Zakresy glukozy i czas w zakresie (3,9–10,0 mmol/L; niska < 3,9; bardzo niska < 3,0; bardzo wysoka > 13,9; zmienność CV)', hypo: 'Hipoglikemia (niska glukoza)', hyper: 'Hiperglikemia i ketony', sport: 'Sport i aktywność fizyczna', note: 'Debo to dzienniczek, a nie wyrób medyczny. Decyzje o leczeniu konsultuj z lekarzem.' },
+  de: { title: 'Quellen', link: 'Quellen', page: 'Quellen der medizinischen Informationen', kicker: 'QUELLEN', intro: 'Die Glukosebereiche, Grenzwerte und Ratgeber in Debo beruhen auf diesen internationalen Empfehlungen. Tippen Sie auf einen Link, um die Quelle zu öffnen.', range: 'Glukosebereiche und Zeit im Zielbereich (3,9–10,0 mmol/L; niedrig < 3,9; sehr niedrig < 3,0; sehr hoch > 13,9; Schwankung CV)', hypo: 'Hypoglykämie (Unterzucker)', hyper: 'Hyperglykämie und Ketone', sport: 'Sport und Bewegung', note: 'Debo ist ein Tagebuch, kein Medizinprodukt. Besprechen Sie Therapieentscheidungen mit Ihrem Arzt.' }
+};
+function sourcesUi(key) {
+  return (SOURCES_UI[language] || SOURCES_UI.en)[key];
+}
+
+function sourceItems(ids) {
+  return ids
+    .map(id => MEDICAL_SOURCES[id])
+    .filter(Boolean)
+    .map(s => `<li><a href="${s.url}" target="_blank" rel="noopener">${escapeHtml(s.cite)}</a></li>`)
+    .join('');
+}
+
+/* Short list at the end of a guide */
+function sourcesHtml(topic) {
+  const ids = SOURCE_TOPICS[topic] || [];
+  return `<div class="guide-sources"><strong>${sourcesUi('title')}</strong><ol>${sourceItems(ids)}</ol><button class="text-link" type="button" data-open-sources="page">${sourcesUi('page')} ›</button></div>`;
+}
+
+function openSourcesPage() {
+  DOM.guideContent.innerHTML = `
+    <p class="eyebrow">${sourcesUi('kicker')}</p>
+    <h2 class="sources-title">${sourcesUi('page')}</h2>
+    <p class="sources-intro">${sourcesUi('intro')}</p>
+    ${Object.keys(SOURCE_TOPICS)
+      .map(topic => `<div class="guide-sources sources-topic"><strong>${sourcesUi(topic)}</strong><ol>${sourceItems(SOURCE_TOPICS[topic])}</ol></div>`)
+      .join('')}
+    <p class="guide-disclaimer">${sourcesUi('note')}</p>
+  `;
+  if (!DOM.guideModal.open) DOM.guideModal.showModal();
+  DOM.guideModal.querySelector('.modal-card')?.scrollTo({ top: 0 });
+}
+
+function renderSourceLinks() {
+  $$('[data-open-sources]').forEach(el => {
+    if (el.closest('#guide-content')) return;
+    const label = el.querySelector('span') || el;
+    label.textContent = el.dataset.openSources === 'page' ? sourcesUi('page') : sourcesUi('link');
+  });
+}
+
+document.addEventListener(
+  'click',
+  event => {
+    const trigger = event.target.closest('[data-open-sources]');
+    if (!trigger) return;
+    event.preventDefault();
+    event.stopPropagation();
+    openSourcesPage();
+  },
+  true
+);
+renderSourceLinks();

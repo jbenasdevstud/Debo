@@ -1813,3 +1813,20 @@ dialog .undo-bar{position:fixed;inset:auto 16px calc(16px + var(--safe-bottom, 0
 .intro-slide.is-setup .intro-choice{width:100%;margin:0 0 14px}
 .intro-slide.is-setup .intro-segment{width:100%}
 :root[data-theme] #intro-modal .intro-card:has(.intro-slide.is-setup){padding-top:52px}
+
+/* Medical sources (citations) */
+.guide-sources{margin:16px 0 8px;padding:12px 14px;border-radius:14px;background:var(--surface-2,rgba(127,127,127,.08));font-size:13px;line-height:1.45}
+.guide-sources strong{display:block;margin-bottom:6px;font-size:13px}
+.guide-sources ol{margin:0;padding-left:18px;display:grid;gap:6px}
+.guide-sources a{color:var(--green);text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
+.guide-sources .text-link{margin-top:8px;padding:4px 0;background:none;border:0;color:var(--green);font:inherit;font-weight:600}
+.sources-topic + .sources-topic{margin-top:10px}
+.source-chip{display:inline-flex;align-items:center;gap:4px;margin:0;padding:4px 8px;border:0;border-radius:999px;background:transparent;color:var(--muted);font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.source-chip svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.hero-sources{display:flex;margin:6px auto 0}
+.tir-head .source-chip{justify-self:start;padding-left:0}
+.chart-sources{margin-top:2px;padding-left:0}
+.disclaimer-sources{display:block;margin:-6px auto 18px;padding:6px 8px;border:0;background:none;color:var(--green);font:inherit;font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+button.profile-privacy-link{border:0;background:none;font-family:inherit;text-decoration:underline;cursor:pointer}
+.sources-title{padding-right:52px;font-size:clamp(24px,7vw,30px)!important;line-height:1.15}
+.sources-intro{margin:8px 0 4px;color:var(--muted);font-size:14px;line-height:1.45}

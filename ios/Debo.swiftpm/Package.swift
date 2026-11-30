@@ -19,7 +19,7 @@ let package = Package(
             bundleIdentifier: "com.debo.app",
             teamIdentifier: "",
             displayVersion: "1.0",
-            bundleVersion: "16",
+            bundleVersion: "17",
             appIcon: .asset("AppIcon"),
             accentColor: .asset("AccentColor"),
             // Version 1.0 is for iPhone; iPad gets its own layout in a later update

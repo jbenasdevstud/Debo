@@ -104,6 +104,7 @@
     <div class="glucose-range-track" aria-hidden="true"></div><span class="glucose-range-marker" id="glucose-range-marker" aria-hidden="true"></span>
     <div class="glucose-range-labels"><span id="glucose-range-min">3.0</span><span id="glucose-range-low">3.9</span><span id="glucose-range-high">10.0</span><span id="glucose-range-max">14.0</span></div>
   </div>
+  <button class="source-chip hero-sources" type="button" data-open-sources><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>Šaltiniai</span></button>
 </section>
 
 <dialog id="hypo-timer-modal" aria-labelledby="hypo-timer-title">
@@ -145,6 +146,7 @@
       <p class="eyebrow" data-i18n="glucoseChartKicker">DIENOS APŽVALGA</p>
       <h2 id="glucose-chart-title" data-i18n="glucoseChartTitle">Gliukozės grafikas</h2>
       <p data-i18n="glucoseChartIntro">Gliukozės rodmenys ir insulino įvykiai šiandien</p>
+      <button class="source-chip chart-sources" type="button" data-open-sources><span>Šaltiniai</span></button>
     </header>
     <div class="chart-modal-toolbar">
       <div class="chart-range-switch" role="group" data-i18n-aria="chartRangeAria" aria-label="Grafiko mastelis">
@@ -227,6 +229,7 @@
 </section>
 
 <p class="disclaimer" data-i18n="mainDisclaimer">Debo yra įrašų ir bendros informacijos programėlė, o ne medicinos priemonė. Gydymo sprendimus derinkite su savo gydytoju.</p>
+<button class="disclaimer-sources" type="button" data-open-sources="page">Medicininės informacijos šaltiniai</button>
 </main>
 
 <section class="view" id="view-sport">
@@ -746,6 +749,7 @@
   <button class="danger-button" id="profile-logout" type="button" data-i18n="logout">Atsijungti</button>
   <button class="text-link profile-delete-account hidden" id="profile-delete-account" type="button" data-i18n="deleteAccount">Ištrinti paskyrą</button>
   <a class="profile-privacy-link" data-privacy-link href="#" data-i18n="privacyPolicy">Privatumo politika</a>
+  <button class="profile-privacy-link profile-sources-link" type="button" data-open-sources="page">Medicininės informacijos šaltiniai</button>
 
   <div class="profile-actions">
     <button class="secondary" value="cancel" data-i18n="cancel">Atšaukti</button>
